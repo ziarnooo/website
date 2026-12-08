@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- STYLE-GUIDE §6.5 app icon: ink rounded square (radius 25 %), white serif „l” stem drawn as a path (no font dependency), kobalt full stop = the wordmark dot. -->
+  <rect width="32" height="32" rx="8" fill="#0E1A33"/>
+  <path d="M12.5 7.5h4v15.5h3V25h-9v-2h3V9.5h-1z" fill="#FFFFFF"/>
+  <circle cx="23" cy="23" r="2.4" fill="#2348C8"/>
+</svg>

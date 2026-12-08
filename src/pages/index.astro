@@ -1,0 +1,484 @@
+---
+const initialClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit' }).format(new Date());
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Dominik Ziarno's personal index of products, prototypes and retired experiments.">
+  <title>Dominik Ziarno</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script is:inline>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark'; } catch {}</script>
+  <style is:global>
+    @font-face {
+      font-family: Inter;
+      src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    .atmosphere {
+      position: fixed; inset: 0; pointer-events: none;
+      background: linear-gradient(120deg, #f5ece7, #d6b8e4 38%, #8469d7 72%, #b497cf);
+      opacity: .55;
+      mask-image: linear-gradient(135deg, #000, rgba(0,0,0,.32) 36%, rgba(0,0,0,.13) 68%, rgba(0,0,0,.7));
+    }
+    .atmosphere:not(.rendering)::after {
+      content: ""; position: absolute; inset: 0; opacity: .14;
+      background-image: url("/grain.png"); mix-blend-mode: soft-light;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .atmosphere:not(.rendering) {
+        background-size: 170% 170%;
+        animation: gradient-drift 18s ease-in-out infinite alternate;
+      }
+      @keyframes gradient-drift { to { background-position: 100% 85%; } }
+    }
+    .atmosphere canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; }
+    .atmosphere.rendering canvas { opacity: 1; }
+    [data-theme="dark"] .atmosphere { opacity: .8; }
+    .atmosphere { mask-image: radial-gradient(ellipse 95% 73% at 95% -12%, black 14%, rgba(0,0,0,.48) 48%, transparent 98%); }
+    :root {
+      color-scheme: light;
+      --paper: #faf9f6; --ink: #272824; --muted: #63645b; --rule: #d9d9d0;
+      --wash: #efefe7; --accent: #4f6937; --dot: #2f9d62;
+      --font: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #09080d; --ink: #f8f6ff; --muted: #c5bfd4; --rule: #37333f;
+      --wash: #211d2a; --accent: #c6a1ff; --dot: #54d394;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    main { position: relative; display: flex; flex-direction: column; min-height: 100svh; width: min(100% - 48px, 636px); margin: 0 auto; padding: clamp(40px, 9vh, 98px) 0 32px; }
+    a { color: inherit; text-decoration-color: var(--rule); text-underline-offset: 4px; transition: color .16s, text-decoration-color .16s; }
+    a:hover { color: var(--accent); text-decoration-color: currentColor; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .mast, .entry, footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .mast { position: relative; z-index: 10; align-items: flex-start; padding-bottom: 4px; }
+    .portrait { position: fixed; top: var(--portrait-y, 90px); left: var(--portrait-x, 20px); z-index: 10000; width: 172px; padding: 5px; border: 1px solid var(--rule); border-radius: 13px; background: var(--paper); box-shadow: 0 18px 45px rgba(0,0,0,.26); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(8px) scale(.96); transition: left .09s ease-out, top .09s ease-out, opacity .22s, transform .3s cubic-bezier(.2,1,.3,1), visibility .22s; }
+    .portrait img { display: block; width: 100%; height: 205px; object-fit: cover; object-position: center 48%; border-radius: 9px; }
+    .portrait.is-visible { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+    .theme { position: relative; width: 32px; height: 32px; flex: none; color: var(--ink); border: 1px solid var(--rule); border-radius: 50%; background: color-mix(in srgb, var(--paper) 84%, transparent); cursor: pointer; box-shadow: 0 3px 12px color-mix(in srgb, var(--ink) 7%, transparent); transition: transform .3s cubic-bezier(.2,1.6,.4,1), border-color .2s, box-shadow .2s; }
+    .theme:hover { transform: rotate(12deg) scale(1.08); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); }
+    .theme:active { transform: scale(.92); }
+    .theme svg { position: absolute; inset: 6px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: opacity .28s, transform .4s cubic-bezier(.2,1.5,.4,1); }
+    [data-theme="dark"] .theme .sun, [data-theme="light"] .theme .moon { opacity: 1; transform: rotate(0) scale(1); }
+    [data-theme="dark"] .theme .moon, [data-theme="light"] .theme .sun { opacity: 0; transform: rotate(-70deg) scale(.45); }
+    header { padding: 18px 0 clamp(36px, 6vh, 62px); }
+    h1 { font: 300 14px/1.55 var(--font); letter-spacing: -.015em; margin: 0; }
+    h1 strong { font-size: 14px; line-height: inherit; font-weight: 520; letter-spacing: -.035em; }
+    header p { color: var(--muted); max-width: 49ch; margin: 0 0 14px; font-size: 14px; font-weight: 300; line-height: 1.55; }
+    header a { color: var(--ink); }
+    .company { position: relative; display: inline-block; --company-color: #8f701b; }
+    [data-theme="dark"] .company { --company-color: #e5c65b; }
+    .company .name:hover, .company .name:focus-visible { color: var(--company-color); }
+    .company-preview { position: fixed; left: var(--company-preview-x, 20px); top: var(--company-preview-y, 320px); z-index: 10001; width: min(264px, calc(100vw - 32px)); padding: 5px; border: 1px solid var(--rule); border-radius: 13px; background: var(--paper); box-shadow: 0 18px 45px rgba(0,0,0,.26); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(8px) scale(.96); transition: opacity .22s, transform .25s, visibility .22s; }
+    .company-preview img { display: block; width: 100%; height: auto; border-radius: 9px; }
+    .company:hover .company-preview, .company:has(:focus-visible) .company-preview { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+    .contact, .caption, .state, footer { font: 12px/1.5 var(--font); }
+    .contact { display: inline-block; color: var(--muted); font-size: 13px; font-weight: 400; text-decoration: none; }
+    .contact:hover, .contact:focus-visible { text-decoration: underline; }
+    .contact::after, .name[href]::after { content: "↗"; display: inline-block; width: 0; margin-left: 0; overflow: hidden; opacity: 0; white-space: nowrap; font-size: 13px; font-weight: 400; line-height: 1; transform: translate(-6px, 3px); transition: width .3s cubic-bezier(.2,1,.3,1), margin-left .3s cubic-bezier(.2,1,.3,1), opacity .22s ease, transform .3s cubic-bezier(.2,1,.3,1); }
+    .contact:hover::after, .contact:focus-visible::after, .name[href]:hover::after, .name[href]:focus-visible::after { width: 13px; margin-left: 4px; opacity: 1; transform: translate(0, 0); }
+    .arrow { display: inline-block; transition: transform .18s ease-out; }
+    a:hover .arrow, a:focus-visible .arrow { transform: translate(2px,-2px); }
+    .projects-section { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 12px; }
+    .section-head { padding-top: 8px; }
+    h2 { margin: 0; color: var(--muted); font-size: 13px; font-weight: 400; letter-spacing: -.025em; }
+    .caption, footer { color: var(--muted); }
+    .project-list { min-width: 0; }
+    article { position: relative; margin: 0 0 2px; cursor: pointer; }
+    article:hover, article:focus-within { z-index: 2; }
+    #card-gfr { --project-color: #a63287; }
+    #card-pullthebar { --project-color: #138b89; }
+    #card-tnn { --project-color: #8269ec; }
+    #card-lekaria { --project-color: #679bd0; }
+    #card-racefolio, #card-serializer { --project-color: #888887; --dot: #888887; }
+    #card-racefolio .name, #card-serializer .name { color: var(--muted); font-weight: 380; }
+    #card-racefolio .summary, #card-serializer .summary { opacity: .9; }
+    article a:hover, article a:focus-visible { color: var(--project-color, var(--accent)); }
+    .entry { position: relative; min-height: 34px; gap: 7px; align-items: center; padding: 5px 0; }
+    .name { position: relative; display: inline-flex; align-items: center; flex: none; font-weight: 520; font-size: 14px; letter-spacing: -.035em; text-decoration: none; transition: color .18s ease; }
+    .project-mark { position: absolute; left: -19px; top: 50%; width: 14px; height: 14px; object-fit: contain; opacity: 0; transform: translate(8px, -50%) scale(.7); transition: opacity .22s ease, transform .3s cubic-bezier(.2,1,.3,1); }
+    article:hover .project-mark, article:has(:focus-visible) .project-mark,
+    .company:hover .project-mark, .company:has(:focus-visible) .project-mark { opacity: 1; transform: translate(0, -50%) scale(1); }
+    article:hover .name, article:has(:focus-visible) .name { color: var(--project-color, var(--accent)); }
+    .summary { min-width: 0; overflow: hidden; color: var(--muted); font-size: 13px; font-weight: 350; text-overflow: ellipsis; white-space: nowrap; }
+    .name[href]:hover + .summary, .name[href]:focus-visible + .summary { transform: translateX(3px); }
+    .summary { transition: transform .3s cubic-bezier(.2,1,.3,1); }
+    .name[href]:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .state { flex: none; margin-left: auto; display: inline-flex; gap: 6px; align-items: center; color: var(--muted); white-space: nowrap; font-size: 11px; }
+    .stage-label { display: inline-block; min-width: 69px; text-align: right; }
+    article:hover .state[data-stage="4"], article:has(:focus-visible) .state[data-stage="4"] { color: var(--project-color, var(--accent)); }
+    .dots { display: inline-flex; gap: 0; align-items: center; }
+    .milestone { position: relative; display: grid; place-items: center; width: 11px; height: 18px; cursor: default; }
+    .milestone::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--rule); transition: transform .2s, box-shadow .2s; }
+    .milestone.done::before { background: var(--dot); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dot) 15%, transparent); }
+    .milestone:hover::before, .milestone:focus-visible::before { transform: scale(1.55); }
+    .tombstone { position: absolute; left: -19px; top: 50%; font-size: 13px; line-height: 1; opacity: 0; transform: translate(8px, -50%) scale(.7); transition: opacity .22s, transform .3s cubic-bezier(.2,1,.3,1); }
+    article:hover .tombstone, article:has(:focus-visible) .tombstone { opacity: 1; transform: translate(0, -50%) scale(1); }
+    .expand { flex: none; width: 15px; height: 20px; padding: 0; border: 0; cursor: pointer; color: var(--muted); background: none; opacity: 0; font: 14px var(--font); transition: opacity .18s, color .18s; }
+    article:hover .expand, article:has(:focus-visible) .expand { opacity: 1; }
+    .expand:hover, .expand:focus-visible { color: var(--project-color, var(--accent)); }
+    .expand span { display: inline-block; transition: transform .22s ease; }
+    .expand[aria-expanded="true"] span { transform: rotate(45deg); }
+    .panel { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .24s ease; }
+    .panel[inert] { grid-template-rows: 0fr; }
+    .clip { overflow: hidden; min-height: 0; }
+    .panel:not([inert]) .clip { animation: panel-arrive .4s cubic-bezier(.16,1,.3,1) both; }
+    @keyframes panel-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .note { color: var(--ink); font-size: 13px; font-weight: 320; margin: 0; max-width: 56ch; padding: 5px 0 10px 12px; border-left: 1px solid var(--rule); }
+    .product-link { display: inline-block; margin: 0 0 16px 12px; font: 11px/1.5 var(--font); }
+    .preview { position: fixed; left: var(--preview-x, 50vw); top: var(--preview-y, 30vh); z-index: 9999; width: var(--preview-width, 264px); padding: 5px; border: 1px solid var(--rule); border-radius: 13px; background: var(--paper); box-shadow: 0 18px 45px rgba(0,0,0,.26); opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.96); transition: left .09s ease-out, top .09s ease-out, opacity .22s, transform .22s, visibility .22s; }
+    .preview.is-visible { opacity: 1; visibility: visible; transform: scale(1); }
+    .preview img { display: block; width: 100%; height: auto; border-radius: 9px; }
+    .thoughts-section { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 12px; margin-top: 52px; }
+    .thoughts-list { min-width: 0; }
+    .thoughts-empty { margin: 5px 0 0; color: var(--muted); font-size: 13px; font-weight: 350; }
+    footer { margin-top: auto; padding-top: 22px; font-size: 10px; }
+    .footer-meta { display: inline-flex; align-items: center; gap: 12px; }
+    time { font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: no-preference) {
+      .mast, header, .section-head, article, .thoughts-section, footer { animation: arrive .7s cubic-bezier(.16,1,.3,1) backwards; }
+      .mast { animation-delay: .06s; }
+      header { animation-delay: .16s; }
+      .section-head { animation-delay: .25s; }
+      article:nth-of-type(1) { animation-delay: .31s; }
+      article:nth-of-type(2) { animation-delay: .37s; }
+      article:nth-of-type(3) { animation-delay: .43s; }
+      article:nth-of-type(4) { animation-delay: .49s; }
+      article:nth-of-type(5) { animation-delay: .55s; }
+      article:nth-of-type(6) { animation-delay: .61s; }
+      .thoughts-section { animation-delay: .68s; }
+      footer { animation-delay: .75s; }
+      @keyframes arrive { from { opacity: 0; transform: translateY(14px); filter: blur(3px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+      .milestone.done:hover::before { animation: wink .55s ease-out; }
+      @keyframes wink { 50% { transform: scale(1.8); } }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+    @media (hover: none) { .preview { display: none !important; } }
+    @media (max-width: 480px) {
+      main { width: calc(100% - 32px); }
+      .project-mark, .tombstone { left: -15px; }
+      .state { font-size: 10px; gap: 5px; }
+      .milestone { width: 12px; }
+      .projects-section { grid-template-columns: 1fr; }
+      .thoughts-section { grid-template-columns: 1fr; }
+      .section-head { padding: 0 0 10px; }
+      .summary { display: none; }
+      .entry { gap: 5px; }
+      .expand { opacity: .65; }
+    }
+  </style>
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"><canvas></canvas></div>
+  <main>
+    <div class="mast"><h1>Hi there, <strong>I'm Dominik Ziarno.</strong></h1></div>
+    <header>
+      <p>I lead product delivery at <span class="company"><a class="name" href="https://masterborn.com/"><img class="project-mark" src="/marks/masterborn.png" alt="" width="14" height="14">MasterBorn</a><span class="company-preview" aria-hidden="true"><img data-src="/previews/masterborn.webp" alt="" loading="lazy" width="640" height="360"></span></span> and build my own products.</p>
+      <a class="contact" href="https://www.linkedin.com/in/dominik-ziarno/">LinkedIn</a>
+      <span class="portrait" aria-hidden="true"><img src="/portrait.webp" alt="" loading="lazy" width="160" height="205"></span>
+    </header>
+    <section class="projects-section" aria-labelledby="projects">
+      <div class="section-head"><h2 id="projects">Projects</h2></div>
+      <div class="project-list">
+      <article id="card-gfr" class="has-preview">
+        <div class="entry">
+          <a class="name" href="https://granfondorank.cc"><img class="project-mark" src="/marks/granfondorank.png" alt="" width="14" height="14">GranFondoRank</a>
+          <span class="summary">Cycling performance index</span>
+          <span class="state" data-stage="4"><span class="stage-label">Active</span></span>
+          <button class="expand" type="button" aria-label="Details about Gran Fondo Rank" aria-controls="note-gfr" aria-expanded="true" hidden><span aria-hidden="true">+</span></button>
+        </div>
+        <div class="panel" id="note-gfr"><div class="clip"><p class="note">Co-founded in 2022. A performance index for gran fondo cyclists to compare their results across races and share them on <a href="https://www.strava.com/">Strava</a>.</p><a class="product-link" href="https://granfondorank.cc">Visit Gran Fondo Rank <span class="arrow" aria-hidden="true">↗</span></a></div></div>
+        <div class="preview" aria-hidden="true"><img data-src="/previews/gfr.webp" alt="" loading="lazy" width="960" height="540"></div>
+      </article>
+      <article id="card-pullthebar" class="has-preview">
+        <div class="entry">
+          <a class="name" href="https://pullthebar.com?ref=dominikziarno.com"><img class="project-mark" src="/marks/pullthebar.svg" alt="" width="14" height="14">PullTheBar</a>
+          <span class="summary">Jump tracker for kitesurfers</span>
+          <span class="state" data-stage="3"><span class="stage-label">Beta testers</span></span>
+          <button class="expand" type="button" aria-label="Details about PullTheBar" aria-controls="note-pullthebar" aria-expanded="true" hidden><span aria-hidden="true">+</span></button>
+        </div>
+        <div class="panel" id="note-pullthebar"><div class="clip"><p class="note">I built a jump tracker for kitesurfers. I’m testing it with riders to see what they want to learn from a session.</p><a class="product-link" href="https://pullthebar.com?ref=dominikziarno.com">Visit PullTheBar <span class="arrow" aria-hidden="true">↗</span></a></div></div>
+        <div class="preview" aria-hidden="true"><img data-src="/previews/pullthebar.webp" alt="" loading="lazy" width="900" height="480"></div>
+      </article>
+      <article id="card-tnn" class="has-preview">
+        <div class="entry">
+          <a class="name" href="https://thoughtsnotnotes.com"><img class="project-mark" src="/marks/thoughtsnotnotes.svg" alt="" width="14" height="14">ThoughtsNotNotes</a>
+          <span class="summary">Private meeting notes for Mac</span>
+          <span class="state" data-stage="3"><span class="stage-label">Beta testers</span></span>
+          <button class="expand" type="button" aria-label="Details about Thoughts Not Notes" aria-controls="note-tnn" aria-expanded="true" hidden><span aria-hidden="true">+</span></button>
+        </div>
+        <div class="panel" id="note-tnn"><div class="clip"><p class="note">A <a href="https://www.apple.com/mac/">Mac</a> app that records meetings locally, transcribes them on-device and sends structured notes to <a href="https://www.notion.com/">Notion</a>. Launched in April 2026.</p><a class="product-link" href="https://thoughtsnotnotes.com">Visit Thoughts Not Notes <span class="arrow" aria-hidden="true">↗</span></a></div></div>
+        <div class="preview" aria-hidden="true"><img data-src="/previews/tnn.webp" alt="" loading="lazy" width="960" height="540"></div>
+      </article>
+      <article id="card-lekaria" class="has-preview">
+        <div class="entry">
+          <a class="name" href="https://lekaria.pl"><img class="project-mark" src="/marks/lekaria.svg" alt="" width="14" height="14">Lekaria</a>
+          <span class="summary">Medical jobs with salary ranges</span>
+          <span class="state" data-stage="2"><span class="stage-label">Built</span></span>
+          <button class="expand" type="button" aria-label="Details about Lekaria" aria-controls="note-lekaria" aria-expanded="true" hidden><span aria-hidden="true">+</span></button>
+        </div>
+        <div class="panel" id="note-lekaria"><div class="clip"><p class="note">A job board for medical professionals in Poland, with salary ranges in the listings. Preparing for the first user tests.</p><a class="product-link" href="https://lekaria.pl">Visit Lekaria <span class="arrow" aria-hidden="true">↗</span></a></div></div>
+        <div class="preview" aria-hidden="true"><img data-src="/previews/lekaria.webp" alt="" loading="lazy" width="900" height="480"></div>
+      </article>
+      <article id="card-racefolio">
+        <div class="entry">
+          <span class="tombstone" aria-hidden="true">🪦</span>
+          <span class="name">Racefolio</span>
+          <span class="summary">Running portfolio</span>
+          <span class="state" data-stage="2"><span class="stage-label">Killed</span></span>
+          <button class="expand" type="button" aria-label="Details about Racefolio" aria-controls="note-racefolio" aria-expanded="true" hidden><span aria-hidden="true">+</span></button>
+        </div>
+        <div class="panel" id="note-racefolio"><div class="clip"><p class="note">A running portfolio for personal records, launched in March 2024. Sharing race summaries in Strava activity descriptions helped other runners discover it.</p></div></div>
+      </article>
+      <article id="card-serializer">
+        <div class="entry">
+          <span class="tombstone" aria-hidden="true">🪦</span>
+          <span class="name">Serializer</span>
+          <span class="summary">Local form helper for doctors</span>
+          <span class="state" data-stage="2"><span class="stage-label">Killed</span></span>
+          <button class="expand" type="button" aria-label="Details about Serializer" aria-controls="note-serializer" aria-expanded="true" hidden><span aria-hidden="true">+</span></button>
+        </div>
+        <div class="panel" id="note-serializer"><div class="clip"><p class="note">A Chrome extension for medical professionals, launched in May 2026. It replayed repetitive form entries locally, leaving the final review and save to the doctor.</p></div></div>
+      </article>
+      </div>
+    </section>
+    <section class="thoughts-section" aria-labelledby="thoughts">
+      <div class="section-head"><h2 id="thoughts">Thoughts</h2></div>
+      <div class="thoughts-list"><p class="thoughts-empty">First short note soon.</p></div>
+    </section>
+    <footer>
+      <span class="footer-meta"><span>Wrocław, Poland</span><time id="clock">{initialClock}</time></span>
+      <button class="theme" type="button" aria-label="Switch to light mode" title="Switch to light mode" hidden>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.1 15.6A8.6 8.6 0 0 1 8.4 3.9 8.6 8.6 0 1 0 20.1 15.6Z"/><path d="M17.8 3.2v3.6m-1.8-1.8h3.6"/></svg>
+      </button>
+    </footer>
+  </main>
+  <script is:inline>
+    const theme = document.querySelector('.theme');
+    function setTheme(mode) {
+      document.documentElement.dataset.theme = mode;
+      const label = mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+      theme.setAttribute('aria-label', label);
+      theme.title = label;
+      window.dispatchEvent(new Event('portfolio-theme-change'));
+    }
+    try { setTheme(localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark'); } catch {}
+    theme.hidden = false;
+    theme.onclick = () => {
+      setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+      try { localStorage.setItem('portfolio-theme', document.documentElement.dataset.theme); } catch {}
+    };
+    const clock = document.getElementById('clock');
+    const clockFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit' });
+    const updateClock = () => { clock.textContent = clockFormat.format(new Date()); };
+    updateClock();
+    setInterval(updateClock, 30000);
+    const stages = ['Building', 'Built', 'Beta testers', 'Active'];
+    const cipherChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const lessMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function revealStatus(label, target) {
+      cancelAnimationFrame(label._cipherFrame);
+      if (lessMotion) { label.textContent = target; return; }
+      label._fade?.cancel();
+      label._fade = label.animate([{ opacity: .45, filter: 'blur(1.5px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
+      const began = performance.now();
+      let lastTick = -1;
+      const draw = now => {
+        const elapsed = now - began;
+        const tick = Math.floor(elapsed / 40);
+        if (tick !== lastTick) {
+          lastTick = tick;
+          const fixed = Math.min(target.length, Math.floor(elapsed / 240 * target.length));
+          label.textContent = [...target].map((char, index) => {
+            if (char === ' ' || index < fixed) return char;
+            const random = cipherChars[(index * 7 + tick * 11) % cipherChars.length];
+            return char === char.toLowerCase() ? random.toLowerCase() : random;
+          }).join('');
+        }
+        if (elapsed < 240) label._cipherFrame = requestAnimationFrame(draw);
+        else { label.textContent = target; label._cipherFrame = 0; }
+      };
+      label._cipherFrame = requestAnimationFrame(draw);
+    }
+    document.querySelectorAll('.state[data-stage]').forEach(state => {
+      const reached = Number(state.dataset.stage);
+      const label = state.querySelector('.stage-label');
+      const currentStage = label.textContent;
+      const dots = document.createElement('span');
+      dots.className = 'dots';
+      dots.setAttribute('role', 'group');
+      dots.setAttribute('aria-label', 'Project milestones');
+      stages.forEach((name, index) => {
+        const dot = document.createElement('span');
+        const done = index < reached;
+        dot.className = 'milestone' + (done ? ' done' : '');
+        dot.tabIndex = 0;
+        dot.setAttribute('role', 'img');
+        dot.setAttribute('aria-label', name + (done ? ', completed' : ', upcoming'));
+        dot.addEventListener('pointerenter', () => revealStatus(label, name));
+        dot.addEventListener('focus', () => revealStatus(label, name));
+        dots.append(dot);
+      });
+      dots.addEventListener('pointerleave', () => revealStatus(label, currentStage));
+      dots.addEventListener('focusout', event => {
+        if (!dots.contains(event.relatedTarget)) revealStatus(label, currentStage);
+      });
+      state.append(dots);
+    });
+    function setExpanded(button, open) {
+      button.setAttribute('aria-expanded', String(open));
+      document.getElementById(button.getAttribute('aria-controls')).inert = !open;
+    }
+    document.querySelectorAll('.expand').forEach(button => {
+      button.hidden = false;
+      setExpanded(button, false);
+      button.onclick = () => setExpanded(button, button.getAttribute('aria-expanded') !== 'true');
+    });
+    document.querySelectorAll('article').forEach(card => {
+      const button = card.querySelector('.expand');
+      const preview = card.querySelector('.preview');
+      const nameLink = card.querySelector('.name[href]');
+      if (preview) document.body.append(preview);
+      const loadPreview = () => {
+        const image = preview?.querySelector('img[data-src]');
+        if (image) {
+          image.src = image.dataset.src;
+          image.removeAttribute('data-src');
+        }
+      };
+      let lastPointer = null;
+      const positionPreview = event => {
+        if (!preview || !nameLink) return;
+        const width = Math.min(230, innerWidth - 24);
+        preview.style.setProperty('--preview-width', `${width.toFixed(1)}px`);
+        const height = preview.offsetHeight;
+        const x = event.clientX + width + 26 <= innerWidth
+          ? event.clientX + 16
+          : Math.max(12, event.clientX - width - 16);
+        const y = Math.max(12, Math.min(innerHeight - height - 12, event.clientY - height / 2));
+        preview.style.setProperty('--preview-x', `${x.toFixed(1)}px`);
+        preview.style.setProperty('--preview-y', `${y.toFixed(1)}px`);
+      };
+      if (preview) new ResizeObserver(() => { if (lastPointer) positionPreview(lastPointer); }).observe(preview);
+      card.tabIndex = 0;
+      nameLink?.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'touch') return;
+        loadPreview();
+        preview?.classList.add('is-visible');
+        lastPointer = { clientX: event.clientX, clientY: event.clientY };
+        positionPreview(lastPointer);
+      });
+      nameLink?.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch') return;
+        lastPointer = { clientX: event.clientX, clientY: event.clientY };
+        positionPreview(lastPointer);
+      });
+      nameLink?.addEventListener('pointerleave', () => {
+        lastPointer = null;
+        preview?.classList.remove('is-visible');
+      });
+      nameLink?.addEventListener('focus', () => {
+        loadPreview();
+        preview?.classList.add('is-visible');
+        const rect = nameLink.getBoundingClientRect();
+        lastPointer = { clientX: rect.right, clientY: rect.top + rect.height / 2 };
+        positionPreview(lastPointer);
+      });
+      nameLink?.addEventListener('blur', () => {
+        lastPointer = null;
+        preview?.classList.remove('is-visible');
+      });
+      card.addEventListener('click', event => {
+        if (event.target.closest('a, button')) return;
+        setExpanded(button, button.getAttribute('aria-expanded') !== 'true');
+      });
+      card.addEventListener('keydown', event => {
+        if (event.target !== card || !['Enter', ' '].includes(event.key)) return;
+        event.preventDefault();
+        setExpanded(button, button.getAttribute('aria-expanded') !== 'true');
+      });
+    });
+    const company = document.querySelector('.company');
+    const loadCompanyPreview = () => {
+      const image = company.querySelector('img[data-src]');
+      if (image) {
+        image.src = image.dataset.src;
+        image.removeAttribute('data-src');
+      }
+    };
+    company?.addEventListener('pointerenter', loadCompanyPreview, { once: true });
+    company?.addEventListener('focusin', loadCompanyPreview, { once: true });
+    const positionCompanyPreview = event => {
+      const preview = company.querySelector('.company-preview');
+      const width = preview.offsetWidth;
+      const height = preview.offsetHeight;
+      const x = event.clientX + width + 26 <= innerWidth
+        ? event.clientX + 16
+        : Math.max(12, event.clientX - width - 16);
+      const y = Math.max(12, Math.min(innerHeight - height - 12, event.clientY - height / 2));
+      company.style.setProperty('--company-preview-x', `${x.toFixed(1)}px`);
+      company.style.setProperty('--company-preview-y', `${y.toFixed(1)}px`);
+    };
+    company?.addEventListener('pointerenter', positionCompanyPreview);
+    company?.addEventListener('pointermove', positionCompanyPreview);
+    company?.addEventListener('focusin', () => {
+      const link = company.getBoundingClientRect();
+      positionCompanyPreview({ clientX: link.right, clientY: link.top + link.height / 2 });
+    });
+    const nameTrigger = document.querySelector('h1 strong');
+    const portrait = document.querySelector('.portrait');
+    document.body.append(portrait);
+    const positionPortrait = event => {
+      const width = portrait.offsetWidth;
+      const height = portrait.offsetHeight;
+      const x = event.clientX + width + 26 <= innerWidth
+        ? event.clientX + 16
+        : Math.max(12, event.clientX - width - 16);
+      const y = Math.max(12, Math.min(innerHeight - height - 12, event.clientY - height / 2));
+      portrait.style.setProperty('--portrait-x', `${x.toFixed(1)}px`);
+      portrait.style.setProperty('--portrait-y', `${y.toFixed(1)}px`);
+    };
+    nameTrigger.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      portrait.querySelector('img').loading = 'eager';
+      portrait.classList.add('is-visible');
+      positionPortrait(event);
+    });
+    nameTrigger.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'touch') positionPortrait(event);
+    });
+    nameTrigger.addEventListener('pointerleave', () => portrait.classList.remove('is-visible'));
+    window.addEventListener('load', () => {
+      let analyticsStarted = false;
+      const startAnalytics = () => {
+        if (analyticsStarted) return;
+        analyticsStarted = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function(){ dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', 'G-F2N80D141H');
+        const tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-F2N80D141H';
+        document.head.append(tag);
+      };
+      setTimeout(startAnalytics, 2000);
+      addEventListener('pointerdown', startAnalytics, { once: true });
+      addEventListener('keydown', startAnalytics, { once: true });
+      if (matchMedia('(min-width: 600px) and (prefers-reduced-motion: no-preference)').matches) {
+        const grainient = document.createElement('script');
+        grainient.src = '/grainient.js';
+        document.head.append(grainient);
+      }
+    });
+  </script>
+</body>
+</html>
