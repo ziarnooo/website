@@ -52,7 +52,8 @@ const initialClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw
       --wash: #211d2a; --accent: #c6a1ff; --dot: #54d394;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; cursor: default; }
+    a, button { cursor: pointer; }
     main { position: relative; display: flex; flex-direction: column; min-height: 100svh; width: min(100% - 48px, 636px); margin: 0 auto; padding: clamp(40px, 9vh, 98px) 0 32px; }
     a { color: inherit; text-decoration-color: var(--rule); text-underline-offset: 4px; transition: color .16s, text-decoration-color .16s; }
     a:hover { color: var(--accent); text-decoration-color: currentColor; }
@@ -69,13 +70,16 @@ const initialClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw
     [data-theme="dark"] .theme .sun, [data-theme="light"] .theme .moon { opacity: 1; transform: rotate(0) scale(1); }
     [data-theme="dark"] .theme .moon, [data-theme="light"] .theme .sun { opacity: 0; transform: rotate(-70deg) scale(.45); }
     header { padding: 18px 0 clamp(36px, 6vh, 62px); }
-    h1 { font: 300 14px/1.55 var(--font); letter-spacing: -.015em; margin: 0; }
-    h1 strong { font-size: 14px; line-height: inherit; font-weight: 520; letter-spacing: -.035em; }
+    h1 { color: var(--muted); font: 300 14px/1.55 var(--font); letter-spacing: -.015em; margin: 0; }
+    h1 strong { color: var(--ink); font-size: 14px; line-height: inherit; font-weight: 520; letter-spacing: -.035em; }
     header p { color: var(--muted); max-width: 49ch; margin: 0 0 14px; font-size: 14px; font-weight: 300; line-height: 1.55; }
     header a { color: var(--ink); }
     .company { position: relative; display: inline-block; --company-color: #8f701b; }
     [data-theme="dark"] .company { --company-color: #e5c65b; }
     .company .name:hover, .company .name:focus-visible { color: var(--company-color); }
+    .company .name { padding-left: 0; transition: color .18s ease, padding-left .3s cubic-bezier(.2,1,.3,1); }
+    .company:hover .name, .company:has(:focus-visible) .name { padding-left: 18px; }
+    .company .project-mark { left: 0; }
     .company-preview { position: fixed; left: var(--company-preview-x, 20px); top: var(--company-preview-y, 320px); z-index: 10001; width: min(264px, calc(100vw - 32px)); padding: 5px; border: 1px solid var(--rule); border-radius: 13px; background: var(--paper); box-shadow: 0 18px 45px rgba(0,0,0,.26); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(8px) scale(.96); transition: opacity .22s, transform .25s, visibility .22s; }
     .company-preview img { display: block; width: 100%; height: auto; border-radius: 9px; }
     .company:hover .company-preview, .company:has(:focus-visible) .company-preview { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
@@ -160,7 +164,7 @@ const initialClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw
       @keyframes wink { 50% { transform: scale(1.8); } }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
-    @media (hover: none) { .preview { display: none !important; } }
+    @media (hover: none) { .preview, .company-preview { display: none !important; } }
     @media (max-width: 480px) {
       main { width: calc(100% - 32px); }
       .project-mark, .tombstone { left: -15px; }
@@ -178,9 +182,9 @@ const initialClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw
 <body>
   <div class="atmosphere" aria-hidden="true"><canvas></canvas></div>
   <main>
-    <div class="mast"><h1>Hi there, <strong>I'm Dominik Ziarno.</strong></h1></div>
+    <div class="mast"><h1>Hi there, I'm <strong>Dominik Ziarno.</strong></h1></div>
     <header>
-      <p>I lead product delivery at <span class="company"><a class="name" href="https://masterborn.com/"><img class="project-mark" src="/marks/masterborn.png" alt="" width="14" height="14">MasterBorn</a><span class="company-preview" aria-hidden="true"><img data-src="/previews/masterborn.webp" alt="" loading="lazy" width="640" height="360"></span></span> and build my own products.</p>
+      <p>I lead product delivery at <span class="company"><a class="name" href="https://masterborn.com/"><img class="project-mark" src="/marks/masterborn.png" alt="" width="14" height="14">MasterBorn</a><span class="company-preview" aria-hidden="true"><img data-src="/previews/masterborn.webp" alt="" loading="lazy" width="640" height="360"></span></span><br>and build my own products.</p>
       <a class="contact" href="https://www.linkedin.com/in/dominik-ziarno/">LinkedIn</a>
       <span class="portrait" aria-hidden="true"><img src="/portrait.webp" alt="" loading="lazy" width="160" height="205"></span>
     </header>
@@ -282,6 +286,7 @@ const initialClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw
     updateClock();
     setInterval(updateClock, 30000);
     const stages = ['Building', 'Built', 'Beta testers', 'Active'];
+    const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const cipherChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     const lessMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     function revealStatus(label, target) {
@@ -346,7 +351,7 @@ const initialClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw
       const button = card.querySelector('.expand');
       const preview = card.querySelector('.preview');
       const nameLink = card.querySelector('.name[href]');
-      if (preview) document.body.append(preview);
+      if (preview && canHover) document.body.append(preview);
       const loadPreview = () => {
         const image = preview?.querySelector('img[data-src]');
         if (image) {
@@ -360,15 +365,16 @@ const initialClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw
         const width = Math.min(230, innerWidth - 24);
         preview.style.setProperty('--preview-width', `${width.toFixed(1)}px`);
         const height = preview.offsetHeight;
-        const x = event.clientX + width + 26 <= innerWidth
-          ? event.clientX + 16
-          : Math.max(12, event.clientX - width - 16);
+        const x = event.clientX + width + 34 <= innerWidth
+          ? event.clientX + 24
+          : Math.max(12, event.clientX - width - 24);
         const y = Math.max(12, Math.min(innerHeight - height - 12, event.clientY - height / 2));
         preview.style.setProperty('--preview-x', `${x.toFixed(1)}px`);
         preview.style.setProperty('--preview-y', `${y.toFixed(1)}px`);
       };
-      if (preview) new ResizeObserver(() => { if (lastPointer) positionPreview(lastPointer); }).observe(preview);
+      if (preview && canHover) new ResizeObserver(() => { if (lastPointer) positionPreview(lastPointer); }).observe(preview);
       card.tabIndex = 0;
+      if (canHover) {
       nameLink?.addEventListener('pointerenter', event => {
         if (event.pointerType === 'touch') return;
         loadPreview();
@@ -396,6 +402,7 @@ const initialClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw
         lastPointer = null;
         preview?.classList.remove('is-visible');
       });
+      }
       card.addEventListener('click', event => {
         if (event.target.closest('a, button')) return;
         setExpanded(button, button.getAttribute('aria-expanded') !== 'true');
@@ -414,15 +421,16 @@ const initialClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw
         image.removeAttribute('data-src');
       }
     };
+    if (canHover) {
     company?.addEventListener('pointerenter', loadCompanyPreview, { once: true });
     company?.addEventListener('focusin', loadCompanyPreview, { once: true });
     const positionCompanyPreview = event => {
       const preview = company.querySelector('.company-preview');
       const width = preview.offsetWidth;
       const height = preview.offsetHeight;
-      const x = event.clientX + width + 26 <= innerWidth
-        ? event.clientX + 16
-        : Math.max(12, event.clientX - width - 16);
+      const x = event.clientX + width + 34 <= innerWidth
+        ? event.clientX + 24
+        : Math.max(12, event.clientX - width - 24);
       const y = Math.max(12, Math.min(innerHeight - height - 12, event.clientY - height / 2));
       company.style.setProperty('--company-preview-x', `${x.toFixed(1)}px`);
       company.style.setProperty('--company-preview-y', `${y.toFixed(1)}px`);
@@ -433,19 +441,21 @@ const initialClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw
       const link = company.getBoundingClientRect();
       positionCompanyPreview({ clientX: link.right, clientY: link.top + link.height / 2 });
     });
+    }
     const nameTrigger = document.querySelector('h1 strong');
     const portrait = document.querySelector('.portrait');
-    document.body.append(portrait);
+    if (canHover) document.body.append(portrait);
     const positionPortrait = event => {
       const width = portrait.offsetWidth;
       const height = portrait.offsetHeight;
-      const x = event.clientX + width + 26 <= innerWidth
-        ? event.clientX + 16
-        : Math.max(12, event.clientX - width - 16);
+      const x = event.clientX + width + 34 <= innerWidth
+        ? event.clientX + 24
+        : Math.max(12, event.clientX - width - 24);
       const y = Math.max(12, Math.min(innerHeight - height - 12, event.clientY - height / 2));
       portrait.style.setProperty('--portrait-x', `${x.toFixed(1)}px`);
       portrait.style.setProperty('--portrait-y', `${y.toFixed(1)}px`);
     };
+    if (canHover) {
     nameTrigger.addEventListener('pointerenter', event => {
       if (event.pointerType === 'touch') return;
       portrait.querySelector('img').loading = 'eager';
@@ -456,6 +466,7 @@ const initialClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Warsaw
       if (event.pointerType !== 'touch') positionPortrait(event);
     });
     nameTrigger.addEventListener('pointerleave', () => portrait.classList.remove('is-visible'));
+    }
     window.addEventListener('load', () => {
       let analyticsStarted = false;
       const startAnalytics = () => {
